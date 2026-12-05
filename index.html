@@ -1183,7 +1183,8 @@
     const SITE_CONFIG = {
       APP_VERSION: '1.0.0',
       DOWNLOAD_URL: 'https://github.com/Hopetizzy/ghostcap-releases/releases/download/GhostCap/GhostCap_Setup_v1.0.exe',
-      FEEDBACK_ENDPOINT: '', // Add Formspree / Tally webhook URL here when ready
+      FEEDBACK_ENDPOINT: 'https://api.web3forms.com/submit',
+      WEB3FORMS_ACCESS_KEY: 'a76e0f94-8e56-4598-bee5-85d062a35686',
       HOPETECH_URL: 'https://hopetech-lab.vercel.app',
       // Payment config: 'paystack' uses Paystack Inline for both NGN & USD.
       // Switch USD_PROVIDER to 'gumroad' and set GUMROAD_URL if you prefer Gumroad for USD later.
@@ -1402,16 +1403,34 @@
 
       try {
         if (SITE_CONFIG.FEEDBACK_ENDPOINT) {
+          const bodyPayload = {
+            ...payload,
+            from_name: 'GhostCap Website',
+            subject: payload.kind === 'notify'
+              ? '[GhostCap v1.1 Notify] New Release Subscriber'
+              : '[GhostCap Feedback] ' + (payload.type || 'General')
+          };
+          if (SITE_CONFIG.WEB3FORMS_ACCESS_KEY) {
+            bodyPayload.access_key = SITE_CONFIG.WEB3FORMS_ACCESS_KEY;
+          }
+          if (!bodyPayload.email) {
+            delete bodyPayload.email;
+          }
+          if (payload.kind === 'notify' && !bodyPayload.message) {
+            bodyPayload.message = 'Please notify me when GhostCap v1.1 is released.';
+          }
+
           const res = await fetch(SITE_CONFIG.FEEDBACK_ENDPOINT, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               Accept: 'application/json'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyPayload)
           });
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.success === false) {
+            throw new Error(data.message || ('HTTP ' + res.status));
           }
         } else {
           console.info('[GhostCap Feedback]', payload);
