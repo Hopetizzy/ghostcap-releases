@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GhostCap — Record your screen with zero lag.</title>
+  <meta name="description"
+    content="GhostCap is an ultra-lightweight Windows screen recorder built for gamers, tutorial creators, and music producers. Keep CPU under 2% and capture sharp 9:16 or 16:9 video." />
+
+  <!-- OpenGraph / Social Meta -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GhostCap — Record your screen with zero lag." />
+  <meta property="og:description"
+    content="Ultra-lightweight Windows screen recorder built for gamers, tutorials, and music producers. Stay under 2% CPU and capture sharp 9:16 Reels or full 16:9 video." />
+  <meta property="og:image" content="GhostCap.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GhostCap — Record your screen with zero lag." />
+  <meta name="twitter:description"
+    content="Ultra-lightweight Windows screen recorder built for gamers, tutorials, and music producers. Stay under 2% CPU and capture sharp 9:16 Reels or full 16:9 video." />
+  <meta name="twitter:image" content="GhostCap.png" />
+
+  <!-- GhostCap App Icon Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%230B0B0D' stroke='rgba(255,255,255,0.16)' stroke-width='2'/%3E%3Cpath d='M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8' fill='none' stroke='%23F4F4F6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FF2A3B'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" href="resources/ghostcap.ico" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --surface: rgba(20, 20, 24, 0.85);
+      --surface-solid: #141418;
+      --surface-hover: rgba(28, 28, 34, 0.95);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --red: #FF2A3B;
+      --red-hover: #FF4251;
+      --red-glow: rgba(255, 42, 59, 0.22);
+      --text: #F4F4F6;
+      --muted: #8A8A93;
+      --green: #2EE59D;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(255, 42, 59, 0.12), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .gc-logo {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* 1. Minimal Top Nav */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 11, 13, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-nav:hover {
+      background: var(--red-hover);
+      transform: translateY(-1px);
+    }
+
+    /* 2. Hero Section */
+    .hero {
+      padding: 64px 0 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .version-pill strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: 1.04rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--red-glow);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-hover);
+      transform: translateY(-1px);
+    }
+
+    .cta-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .smartscreen-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .smartscreen-box strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Product Visual Showcase */
+    .showcase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .showcase-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .showcase-topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .cpu-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--green);
+      background: rgba(46, 229, 157, 0.1);
+      border: 1px solid rgba(46, 229, 157, 0.22);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .frame-916 {
+      position: relative;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      padding: 6px;
+      background: #0B0B0D;
+      box-shadow: 0 0 28px rgba(255, 42, 59, 0.14);
+      max-width: 100%;
+    }
+
+    .frame-916 img {
+      display: block;
+      width: 100%;
+      max-width: 330px;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .frame-tag {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 3. Feature Grid (5 Cards) */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+
+    .feature-card {
+      grid-column: span 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .feature-card:nth-child(4),
+    .feature-card:nth-child(5) {
+      grid-column: span 3;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 42, 59, 0.12);
+      border: 1px solid rgba(255, 42, 59, 0.25);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .feature-card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+
+    .feature-card code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* 4. Feedback & Updates Section */
+    .feedback-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .feedback-info-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-info h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .feedback-info p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 18px;
+    }
+
+    .feedback-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .feedback-hint strong {
+      color: var(--text);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(11, 11, 13, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab.is-active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .type-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .type-pill {
+      background: rgba(11, 11, 13, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-pill.is-active {
+      background: rgba(255, 42, 59, 0.14);
+      border-color: var(--red);
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field label span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      background: #0B0B0D;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: rgba(255, 42, 59, 0.65);
+    }
+
+    .textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--red-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    .form-msg.is-success {
+      display: block;
+      background: rgba(46, 229, 157, 0.1);
+      border: 1px solid rgba(46, 229, 157, 0.25);
+      color: var(--green);
+    }
+
+    .form-msg.is-error {
+      display: block;
+      background: rgba(255, 42, 59, 0.12);
+      border: 1px solid rgba(255, 42, 59, 0.35);
+      color: #ff8e97;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* 5. Footer & Brand Link */
+    .brand-card {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .brand-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .brand-card strong {
+      color: var(--text);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .footer {
+      padding: 26px 0 40px;
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Pay-What-You-Want Download Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #141418;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title-wrap h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .currency-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0B0B0D;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .currency-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .currency-btn.is-active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .amount-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: #0B0B0D;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn.is-active {
+      border-color: var(--red);
+      background: rgba(255, 42, 59, 0.14);
+      color: var(--text);
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+    }
+
+    .amount-input {
+      padding-left: 30px;
+      font-family: var(--font-mono);
+    }
+
+    .modal-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 40px 0 28px;
+        gap: 32px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card,
+      .feature-card:nth-child(4),
+      .feature-card:nth-child(5) {
+        grid-column: span 1;
+      }
+
+      .feedback-card {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav-link {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 1. Minimal Top Nav -->
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a href="#" class="brand" aria-label="GhostCap Home">
+        <svg class="gc-logo" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.16)"
+            stroke-width="2" />
+          <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="3.5"
+            stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+        </svg>
+        <span>GhostCap</span>
+      </a>
+
+      <div class="nav-right">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#feedback" class="nav-link">Feedback</a>
+        <button type="button" class="btn-nav js-open-download">
+          Download
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 2. Hero Section -->
+    <section class="hero">
+      <div>
+        <div class="version-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span><strong class="js-version-label">v1.0.0</strong> • Free for Windows 10/11</span>
+        </div>
+
+        <h1>Record your screen with zero lag.</h1>
+        <p class="hero-sub">
+          An ultra-lightweight Windows screen recorder built for gamers, tutorial creators, and music producers. Keep
+          CPU under 2%, avoid audio crackling, and capture sharp 9:16 Reels or full 16:9 video.
+        </p>
+
+        <div class="cta-row">
+          <button type="button" class="btn-primary js-open-download">
+            <svg class="gc-logo" width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.22)"
+                stroke-width="2.5" />
+              <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="4"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+            </svg>
+            <span>Download GhostCap <span class="js-version-label">v1.0.0</span></span>
+          </button>
+        </div>
+
+        <div class="cta-meta">
+          Name your price ($0 / ₦0 to download free) • Windows 10/11 (64-bit) • No account required
+        </div>
+
+        <div class="smartscreen-box">
+          <strong>Windows SmartScreen Notice:</strong> Because GhostCap is a new indie tool, Windows may show a
+          <em>"Windows protected your PC"</em> popup on first install. Click <strong>More info</strong> → <strong>Run
+            anyway</strong>.
+        </div>
+      </div>
+
+      <!-- Product Visual Showcase -->
+      <div class="showcase-card">
+        <div class="showcase-topbar">
+          <div class="showcase-topbar-left">
+            <svg class="gc-logo" width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.16)"
+                stroke-width="2" />
+              <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="4"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+            </svg>
+            <span>GhostCap App</span>
+          </div>
+          <span class="cpu-badge">CPU &lt; 2%</span>
+        </div>
+
+        <div class="frame-916">
+          <span class="frame-tag">Live 9:16 Frame</span>
+          <img src="GhostCap.png" alt="GhostCap minimalist dark UI for Windows 10/11 screen and audio recording"
+            width="330" height="448" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Feature Grid (5 Cards) -->
+    <section class="section" id="features">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <svg class="gc-logo" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.14)"
+              stroke-width="2" />
+            <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="3.5"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+          </svg>
+          <div>
+            <h2>Built for games, tutorials &amp; music</h2>
+            <p>Zero bloat. Smooth 60fps capture that stays out of your way.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">⚡</div>
+          <h3>Zero Lag, Zero Crackling</h3>
+          <p>
+            Keeps CPU usage under 2% so you can record fast gameplay, coding tutorials, or heavy audio projects without
+            frame drops or audio glitches.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">▯</div>
+          <h3>Live 9:16 Vertical Frame</h3>
+          <p>
+            A click-through red border shows your exact TikTok, Reels, or Shorts framing while you work—and stays
+            invisible in the final video.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">◎</div>
+          <h3>Follow Mouse &amp; <code>Alt + Z</code> Zoom</h3>
+          <p>
+            Steady deadzone panning glides smoothly across your screen without jitter, plus a <code>1.3x</code> close-up
+            hotkey whenever you want detail.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">✦</div>
+          <h3>Razor-Sharp Text &amp; UI</h3>
+          <p>
+            Fine text, game HUDs, code editors, and tiny controls stay crisp and readable on every phone screen without
+            compression blur.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🎙</div>
+          <h3>Separate Mic Audio Track</h3>
+          <p>
+            Your desktop audio stays clean inside the <code>.mp4</code> while your microphone saves to a synced
+            <code>_mic.wav</code> file ready for editing.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Feedback & Updates Section -->
+    <section class="section" id="feedback">
+      <div class="feedback-card">
+        <div class="feedback-info">
+          <div class="feedback-info-head">
+            <svg class="gc-logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.14)"
+                stroke-width="2" />
+              <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="3.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+            </svg>
+            <h2>Help shape v1.1</h2>
+          </div>
+          <p>
+            Tell us what to add or fix next—whether you record games, tutorials, or beats.
+          </p>
+          <div class="feedback-hint">
+            Tip: You can jump straight here anytime from <strong>GhostCap → Send Feedback</strong> inside the app.
+          </div>
+        </div>
+
+        <div>
+          <div class="mode-tabs" role="tablist" aria-label="Feedback or Release Updates">
+            <button type="button" class="mode-tab is-active" data-tab="feedback" role="tab" aria-selected="true">
+              Send Feedback
+            </button>
+            <button type="button" class="mode-tab" data-tab="notify" role="tab" aria-selected="false">
+              Notify me on updates
+            </button>
+          </div>
+
+          <form id="feedbackForm">
+            <div class="type-pills" role="group" aria-label="Feedback type">
+              <button type="button" class="type-pill is-active" data-type="Feature Idea">Feature Idea</button>
+              <button type="button" class="type-pill" data-type="Bug Report">Bug Report</button>
+              <button type="button" class="type-pill" data-type="General">General</button>
+            </div>
+            <input type="hidden" id="feedbackType" name="type" value="Feature Idea" />
+
+            <div class="field">
+              <label for="feedbackMessage">Message</label>
+              <textarea id="feedbackMessage" name="message" class="textarea"
+                placeholder="Tell us what you'd like in GhostCap v1.1 or report an issue..." required></textarea>
+            </div>
+
+            <div class="field">
+              <label for="feedbackEmail">
+                Email <span>(optional — for replies &amp; v1.1 release updates)</span>
+              </label>
+              <input id="feedbackEmail" name="email" type="email" class="input" placeholder="you@example.com" />
+            </div>
+
+            <button type="submit" class="btn-submit" id="feedbackSubmitBtn">Submit Feedback</button>
+            <div id="feedbackStatus" class="form-msg" role="status"></div>
+          </form>
+
+          <form id="notifyForm" class="is-hidden">
+            <div class="field">
+              <label for="notifyEmail">Email address <span>(v1.1 release notifications only)</span></label>
+              <input id="notifyEmail" name="email" type="email" class="input" placeholder="you@example.com" required />
+            </div>
+            <button type="submit" class="btn-submit" id="notifySubmitBtn">Notify Me on v1.1</button>
+            <div id="notifyStatus" class="form-msg" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Footer & Brand Link -->
+    <section class="brand-card">
+      <div>
+        <h3>More tools for creators</h3>
+        <p>Built by <strong>Hope Tech</strong>. Check out our audio plugins and studio software.</p>
+      </div>
+      <a href="https://hopetech-lab.vercel.app" target="_blank" rel="noopener noreferrer"
+        class="btn-outline js-hopetech-link">
+        Visit HopeTech Audio Lab ↗
+      </a>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <svg class="gc-logo" width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.16)"
+            stroke-width="2" />
+          <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+        </svg>
+        <span>GhostCap <span class="js-version-label">v1.0.0</span> • Built by Hope Tech</span>
+      </div>
+      <span>Windows 10/11 (64-bit) • Saves to <code>Videos\GhostCap\</code></span>
+    </footer>
+  </main>
+
+  <!-- Pay-What-You-Want Download & Support Modal -->
+  <div class="modal-backdrop" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <svg class="gc-logo" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B0D" stroke="rgba(255,255,255,0.18)"
+              stroke-width="2" />
+            <path d="M23 14h-5v8M41 14h5v8M23 50h-5v-8M41 50h5v-8" fill="none" stroke="#F4F4F6" stroke-width="4"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="32" cy="32" r="6" fill="#FF2A3B" />
+          </svg>
+          <h3 id="modalTitle">Download GhostCap <span class="js-version-label">v1.0.0</span></h3>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close">×</button>
+      </div>
+
+      <p class="modal-sub">
+        Enter <strong>0</strong> to download completely free, or enter any amount to support GhostCap's development.
+      </p>
+
+      <div class="currency-switch" role="group" aria-label="Currency">
+        <button type="button" class="currency-btn is-active" data-currency="USD">USD ($)</button>
+        <button type="button" class="currency-btn" data-currency="NGN">NGN (₦)</button>
+      </div>
+
+      <div class="amount-presets" id="amountPresets"></div>
+
+      <div class="amount-input-wrap">
+        <span class="currency-prefix" id="currencyPrefix">$</span>
+        <input type="number" id="supportAmount" class="input amount-input" min="0" step="any" value="0"
+          aria-label="Support amount" />
+      </div>
+
+      <div class="field is-hidden" id="payEmailField">
+        <label for="payEmail">Email address <span>(for payment receipt)</span></label>
+        <input type="email" id="payEmail" class="input" placeholder="you@example.com" />
+      </div>
+
+      <button type="button" class="btn-submit" id="modalActionBtn">
+        Download GhostCap Free
+      </button>
+
+      <div id="modalStatus" class="form-msg" role="status"></div>
+      <div class="modal-note" id="modalNote">Direct installer download • No card needed for $0</div>
+    </div>
+  </div>
+
+  <!-- Paystack Inline Checkout -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+
+  <script>
+    // Configurable Constants — switch keys, URLs, or USD provider in one place
+    const SITE_CONFIG = {
+      APP_VERSION: '1.0.0',
+      DOWNLOAD_URL: 'https://github.com/Hopetizzy/ghostcap-releases/releases/download/GhostCap/GhostCap_Setup_v1.0.exe',
+      FEEDBACK_ENDPOINT: '', // Add Formspree / Tally webhook URL here when ready
+      HOPETECH_URL: 'https://hopetech-lab.vercel.app',
+      // Payment config: 'paystack' uses Paystack Inline for both NGN & USD.
+      // Switch USD_PROVIDER to 'gumroad' and set GUMROAD_URL if you prefer Gumroad for USD later.
+      PAYSTACK_PUBLIC_KEY: 'pk_live_4fe3d12e2def2f747cde12096c2572a05a4c2465',
+      PAYSTACK_SUBACCOUNT: 'ACCT_oegmqeasdgnn8m9', // Optional: paste your Paystack Subaccount code (e.g. 'ACCT_xxxxxxxxxx')
+      USD_PROVIDER: 'paystack', // 'paystack' | 'gumroad'
+      GUMROAD_URL: 'https://YOUR_USERNAME.gumroad.com/l/ghostcap'
+    };
+
+    document.querySelectorAll('.js-version-label').forEach((el) => {
+      el.textContent = 'v' + SITE_CONFIG.APP_VERSION;
+    });
+
+    document.querySelectorAll('.js-hopetech-link').forEach((el) => {
+      el.setAttribute('href', SITE_CONFIG.HOPETECH_URL);
+    });
+
+    // --- Pay-What-You-Want Download Modal ---
+    const downloadModal = document.getElementById('downloadModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const currencyBtns = document.querySelectorAll('.currency-btn');
+    const amountPresetsEl = document.getElementById('amountPresets');
+    const currencyPrefix = document.getElementById('currencyPrefix');
+    const supportAmountInput = document.getElementById('supportAmount');
+    const payEmailField = document.getElementById('payEmailField');
+    const payEmailInput = document.getElementById('payEmail');
+    const modalActionBtn = document.getElementById('modalActionBtn');
+    const modalStatus = document.getElementById('modalStatus');
+    const modalNote = document.getElementById('modalNote');
+
+    const PRESETS = {
+      USD: [0, 2, 5, 10],
+      NGN: [0, 1000, 2500, 5000]
+    };
+
+    let activeCurrency = 'USD';
+
+    function formatPreset(cur, val) {
+      return (cur === 'USD' ? '$' : '₦') + val.toLocaleString();
+    }
+
+    function renderPresets() {
+      const list = PRESETS[activeCurrency];
+      const currentVal = parseFloat(supportAmountInput.value) || 0;
+      amountPresetsEl.innerHTML = '';
+      list.forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (currentVal === val ? ' is-active' : '');
+        btn.textContent = formatPreset(activeCurrency, val);
+        btn.addEventListener('click', () => {
+          supportAmountInput.value = String(val);
+          updateDownloadButtonState();
+        });
+        amountPresetsEl.appendChild(btn);
+      });
+    }
+
+    function updateDownloadButtonState() {
+      const amount = Math.max(0, parseFloat(supportAmountInput.value) || 0);
+      const isPaid = amount > 0;
+      const useGumroad = isPaid && activeCurrency === 'USD' && SITE_CONFIG.USD_PROVIDER === 'gumroad';
+
+      modalStatus.className = 'form-msg';
+      modalStatus.textContent = '';
+
+      if (isPaid) {
+        modalActionBtn.textContent = 'Make Payment (' + formatPreset(activeCurrency, amount) + ')';
+        payEmailField.classList.toggle('is-hidden', useGumroad);
+        modalNote.textContent = useGumroad
+          ? 'Opens Gumroad USD checkout • Instant download after payment'
+          : 'Secured by Paystack (' + activeCurrency + ') • Instant download after payment';
+      } else {
+        modalActionBtn.textContent = 'Download GhostCap Free';
+        payEmailField.classList.add('is-hidden');
+        modalNote.textContent = 'Direct installer download • No card needed for ' + formatPreset(activeCurrency, 0);
+      }
+
+      renderPresets();
+    }
+
+    function openDownloadModal() {
+      downloadModal.classList.add('is-open');
+      updateDownloadButtonState();
+    }
+
+    function closeDownloadModal() {
+      downloadModal.classList.remove('is-open');
+    }
+
+    function triggerInstallerDownload() {
+      const a = document.createElement('a');
+      a.href = SITE_CONFIG.DOWNLOAD_URL;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    document.querySelectorAll('.js-open-download').forEach((btn) => {
+      btn.addEventListener('click', openDownloadModal);
+    });
+
+    closeModalBtn.addEventListener('click', closeDownloadModal);
+    downloadModal.addEventListener('click', (e) => {
+      if (e.target === downloadModal) closeDownloadModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && downloadModal.classList.contains('is-open')) {
+        closeDownloadModal();
+      }
+    });
+
+    currencyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currencyBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeCurrency = btn.getAttribute('data-currency');
+        currencyPrefix.textContent = activeCurrency === 'USD' ? '$' : '₦';
+        supportAmountInput.value = '0';
+        updateDownloadButtonState();
+      });
+    });
+
+    supportAmountInput.addEventListener('input', updateDownloadButtonState);
+
+    modalActionBtn.addEventListener('click', () => {
+      const amount = Math.max(0, parseFloat(supportAmountInput.value) || 0);
+
+      // Free ($0 / ₦0) -> Download straight up
+      if (amount === 0) {
+        modalStatus.className = 'form-msg is-success';
+        modalStatus.textContent = 'Starting GhostCap download...';
+        triggerInstallerDownload();
+        return;
+      }
+
+      // Optional Gumroad USD checkout if switched in SITE_CONFIG
+      if (activeCurrency === 'USD' && SITE_CONFIG.USD_PROVIDER === 'gumroad') {
+        window.open(SITE_CONFIG.GUMROAD_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      // Paystack Inline Popup (NGN & USD)
+      const email = payEmailInput.value.trim();
+      if (!email || !email.includes('@')) {
+        modalStatus.className = 'form-msg is-error';
+        modalStatus.textContent = 'Please enter a valid email address for your payment receipt.';
+        payEmailInput.focus();
+        return;
+      }
+
+      if (!window.PaystackPop || SITE_CONFIG.PAYSTACK_PUBLIC_KEY.includes('YOUR_PAYSTACK_PUBLIC_KEY')) {
+        modalStatus.className = 'form-msg is-error';
+        modalStatus.textContent = 'Paystack key not configured yet. Add your PAYSTACK_PUBLIC_KEY in SITE_CONFIG.';
+        return;
+      }
+
+      const paystackOpts = {
+        key: SITE_CONFIG.PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: Math.round(amount * 100), // kobo (NGN) or cents (USD)
+        currency: activeCurrency,
+        ref: 'GC_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+        callback: function () {
+          modalStatus.className = 'form-msg is-success';
+          modalStatus.textContent = 'Thank you for supporting GhostCap! Starting your download...';
+          triggerInstallerDownload();
+        },
+        onClose: function () {
+          modalStatus.className = 'form-msg is-error';
+          modalStatus.textContent = 'Payment window closed. You can also enter 0 to download free.';
+        }
+      };
+      if (SITE_CONFIG.PAYSTACK_SUBACCOUNT) {
+        paystackOpts.subaccount = SITE_CONFIG.PAYSTACK_SUBACCOUNT;
+      }
+
+      const handler = window.PaystackPop.setup(paystackOpts);
+      handler.openIframe();
+    });
+
+    // --- Feedback & Updates Section ---
+    const modeTabs = document.querySelectorAll('.mode-tab');
+    const feedbackForm = document.getElementById('feedbackForm');
+    const notifyForm = document.getElementById('notifyForm');
+
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        modeTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        feedbackForm.classList.toggle('is-hidden', target !== 'feedback');
+        notifyForm.classList.toggle('is-hidden', target !== 'notify');
+      });
+    });
+
+    const typePills = document.querySelectorAll('.type-pill');
+    const feedbackTypeInput = document.getElementById('feedbackType');
+    typePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        typePills.forEach((p) => p.classList.remove('is-active'));
+        pill.classList.add('is-active');
+        feedbackTypeInput.value = pill.getAttribute('data-type');
+      });
+    });
+
+    async function handleSubmission(form, submitBtn, statusEl, defaultLabel, payload) {
+      statusEl.className = 'form-msg';
+      statusEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        if (SITE_CONFIG.FEEDBACK_ENDPOINT) {
+          const res = await fetch(SITE_CONFIG.FEEDBACK_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+        } else {
+          console.info('[GhostCap Feedback]', payload);
+          await new Promise((r) => setTimeout(r, 250));
+        }
+
+        statusEl.className = 'form-msg is-success';
+        statusEl.textContent =
+          payload.kind === 'notify'
+            ? "You're on the list — we'll email you when GhostCap v1.1 drops."
+            : 'Thanks! Your feedback was received and will help shape GhostCap v1.1.';
+        form.reset();
+      } catch (err) {
+        statusEl.className = 'form-msg is-error';
+        statusEl.textContent = 'Could not send right now. Please try again in a moment.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultLabel;
+      }
+    }
+
+    feedbackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSubmission(
+        feedbackForm,
+        document.getElementById('feedbackSubmitBtn'),
+        document.getElementById('feedbackStatus'),
+        'Submit Feedback',
+        {
+          kind: 'feedback',
+          version: SITE_CONFIG.APP_VERSION,
+          type: feedbackTypeInput.value,
+          message: document.getElementById('feedbackMessage').value.trim(),
+          email: document.getElementById('feedbackEmail').value.trim()
+        }
+      );
+    });
+
+    notifyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSubmission(
+        notifyForm,
+        document.getElementById('notifySubmitBtn'),
+        document.getElementById('notifyStatus'),
+        'Notify Me on v1.1',
+        {
+          kind: 'notify',
+          version: SITE_CONFIG.APP_VERSION,
+          email: document.getElementById('notifyEmail').value.trim()
+        }
+      );
+    });
+
+    renderPresets();
+  </script>
+</body>
+
+</html>
