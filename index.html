@@ -162,38 +162,11 @@
 
     /* 2. Hero Section */
     .hero {
-      padding: 64px 0 48px;
+      padding: 72px 0 56px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 44px;
+      gap: 48px;
       align-items: center;
-    }
-
-    .version-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    .version-pill strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red);
     }
 
     .hero h1 {
@@ -201,14 +174,15 @@
       font-weight: 700;
       line-height: 1.08;
       letter-spacing: -0.03em;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .hero-sub {
       font-size: 1.04rem;
       color: var(--muted);
       max-width: 520px;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
+      line-height: 1.65;
     }
 
     .cta-row {
@@ -216,7 +190,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .btn-primary {
@@ -243,9 +217,9 @@
     }
 
     .cta-meta {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
 
     .smartscreen-box {
@@ -840,8 +814,20 @@
     @media (max-width: 860px) {
       .hero {
         grid-template-columns: 1fr;
-        padding: 40px 0 28px;
-        gap: 32px;
+        padding: 56px 0 40px;
+        gap: 44px;
+      }
+
+      .hero h1 {
+        margin-bottom: 20px;
+      }
+
+      .hero-sub {
+        margin-bottom: 32px;
+      }
+
+      .cta-meta {
+        margin-bottom: 24px;
       }
 
       .features-grid {
@@ -897,15 +883,9 @@
     <!-- 2. Hero Section -->
     <section class="hero">
       <div>
-        <div class="version-pill">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span><strong class="js-version-label">v1.0.0</strong> • Free for Windows 10/11</span>
-        </div>
-
         <h1>Record your screen with zero lag.</h1>
         <p class="hero-sub">
-          An ultra-lightweight Windows screen recorder built for gamers, tutorial creators, and music producers. Keep
-          CPU under 2%, avoid audio crackling, and capture sharp 9:16 Reels or full 16:9 video.
+          Record smooth gameplay, music sessions, and tutorials without slowing down your PC. Capture crisp vertical (9:16) or widescreen videos with separate mic audio.
         </p>
 
         <div class="cta-row">
@@ -922,7 +902,7 @@
         </div>
 
         <div class="cta-meta">
-          Name your price ($0 / ₦0 to download free) • Windows 10/11 (64-bit) • No account required
+          Windows 10/11 (64-bit) • Free • No account required
         </div>
 
         <div class="smartscreen-box">
@@ -945,7 +925,7 @@
             </svg>
             <span>GhostCap App</span>
           </div>
-          <span class="cpu-badge">CPU &lt; 2%</span>
+          <span class="cpu-badge">60 FPS • Ready</span>
         </div>
 
         <div class="frame-916">
@@ -976,16 +956,25 @@
 
       <div class="features-grid">
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">⚡</div>
-          <h3>Zero Lag, Zero Crackling</h3>
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2A3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <h3>Smooth Recording</h3>
           <p>
-            Keeps CPU usage under 2% so you can record fast gameplay, coding tutorials, or heavy audio projects without
-            frame drops or audio glitches.
+            Record fast gameplay, coding tutorials, or heavy music sessions smoothly without frame drops, lag, or audio
+            glitches.
           </p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">▯</div>
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2A3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+              <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+            </svg>
+          </div>
           <h3>Live 9:16 Vertical Frame</h3>
           <p>
             A click-through red border shows your exact TikTok, Reels, or Shorts framing while you work—and stays
@@ -994,29 +983,49 @@
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">◎</div>
-          <h3>Follow Mouse &amp; <code>Alt + Z</code> Zoom</h3>
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2A3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="22" y1="12" x2="18" y2="12" />
+              <line x1="6" y1="12" x2="2" y2="12" />
+              <line x1="12" y1="6" x2="12" y2="2" />
+              <line x1="12" y1="22" x2="12" y2="18" />
+            </svg>
+          </div>
+          <h3>Smart Mouse Follow &amp; Zoom</h3>
           <p>
-            Steady deadzone panning glides smoothly across your screen without jitter, plus a <code>1.3x</code> close-up
-            hotkey whenever you want detail.
+            Steady panning glides smoothly across your screen without jitter, plus a <code>1.3x</code> close-up hotkey
+            (<code>Alt + Z</code>) whenever you want detail.
           </p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">✦</div>
-          <h3>Razor-Sharp Text &amp; UI</h3>
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2A3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+          </div>
+          <h3>Sharp, Clear Video</h3>
           <p>
-            Fine text, game HUDs, code editors, and tiny controls stay crisp and readable on every phone screen without
-            compression blur.
+            Fine text, game HUDs, code editors, and tiny controls stay crisp and readable on every phone and desktop
+            screen.
           </p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">🎙</div>
-          <h3>Separate Mic Audio Track</h3>
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2A3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+          </div>
+          <h3>Separate Mic Audio</h3>
           <p>
             Your desktop audio stays clean inside the <code>.mp4</code> while your microphone saves to a synced
-            <code>_mic.wav</code> file ready for editing.
+            <code>_mic.wav</code> file for effortless editing.
           </p>
         </article>
       </div>
